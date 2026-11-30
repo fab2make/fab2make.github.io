@@ -109,6 +109,20 @@ def add_paper(opts: AddOptions) -> Path:
         "is_cc_4.0_license": bool(biblio.get("is_cc_4.0_license")),
         "is_pictorial": pictorial,
     }
+    # License: Crossref lists ACM's generic copyright URL even for CC papers, so check
+    # the notice printed in the paper, then OpenAlex (papers opened later via ACM Open).
+    if not record["is_cc_4.0_license"]:
+        notice = bibliographic.cc_license_from_text(plain)
+        oa_license = None if notice else bibliographic.openalex_cc_license(doi)
+        if notice:
+            record["license"], record["is_cc_4.0_license"] = notice, True
+            print(f"      license (printed in the paper): {notice}")
+        elif oa_license:
+            version = "4.0"
+            record["license"] = f"https://creativecommons.org/licenses/{oa_license[3:]}/{version}/"
+            record["is_cc_4.0_license"] = True
+            print(f"      license (OpenAlex): {oa_license} — not printed in the PDF; verify on {record['doi_url']}")
+    print(f"      CC-licensed: {record['is_cc_4.0_license']}  ({record['license'][:80]})")
     if not record["title"]:
         raise SystemExit("No title found (Crossref failed). Check the DOI or network and retry.")
 

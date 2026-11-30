@@ -46,6 +46,49 @@ def license_info(msg: dict) -> tuple[str, bool]:
     return (urls[0] if urls else ""), False
 
 
+_CC_NOTICE = re.compile(
+    r"This work is licensed under a Creative Commons [A-Za-z ,-]*?4\.0[A-Za-z ]*? License\.?",
+    re.I,
+)
+
+
+def cc_license_from_text(text: str) -> str | None:
+    """The CC 4.0 notice printed on a paper's first page, if any.
+
+    Crossref lists ACM's generic copyright URL even for CC-licensed papers; the
+    actual license appears only in the paper (and ACM's XML export, which the
+    2025 build used).
+    """
+    head = re.sub(r"-\s*\n\s*", "-", text[:15000])  # re-join "Non-\nCommercial"
+    head = re.sub(r"\s+", " ", head)
+    match = _CC_NOTICE.search(head)
+    return match.group(0).rstrip(".") + "." if match else None
+
+
+def openalex_cc_license(doi: str) -> str | None:
+    """CC license id from OpenAlex (e.g. "cc-by-nc-sa"), or None.
+
+    Catches papers that became open access after publication (ACM Open), whose
+    PDFs carry no CC notice. Returns None on any error.
+    """
+    try:
+        r = requests.get(
+            f"https://api.openalex.org/works/doi:{doi}",
+            params={"select": "primary_location,best_oa_location"},
+            headers={"User-Agent": "fab2make-pipeline/2.0"},
+            timeout=30,
+        )
+        r.raise_for_status()
+        work = r.json()
+    except Exception:
+        return None
+    for key in ("primary_location", "best_oa_location"):
+        lic = (work.get(key) or {}).get("license") or ""
+        if lic.startswith("cc-"):
+            return lic
+    return None
+
+
 def from_crossref(msg: dict) -> dict:
     authors = []
     for a in msg.get("author") or []:
