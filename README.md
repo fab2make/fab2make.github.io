@@ -41,10 +41,14 @@ embeddings from the repo, so it never calls OpenAI.
 
 | You want to… | Do this |
 |---|---|
-| **Add** a paper | `./fab2make add 10.1145/xxxx.yyyy` → review → commit + push in `../data` |
-| **Redo** a paper | rerun `./fab2make add …` → commit + push. Sync replaces its row + vectors. |
-| **Undo** an addition | `git revert <commit>` (or `./fab2make remove <id>`) in `../data` → push. Sync deletes its row + vectors. |
+| **Add** a paper | `./fab2make add 10.1145/xxxx.yyyy` → review → PR in `../data` |
+| **Redo** a paper | rerun `./fab2make add …` → PR. Sync replaces its row + vectors. |
+| **Undo** an addition | `git revert <commit>` (or `./fab2make remove <id>`) in `../data` → PR. Sync deletes its row + vectors. |
 | **Rebuild** the DB | run the data repo's *Sync database* workflow with `mode=full` (or `./fab2make sync --full`) |
+
+The data repo's `main` is protected: changes go through a pull request
+(`git switch -c add-<id> && git push -u origin HEAD && gh pr create`). Merging the PR triggers
+the database sync and the media publish.
 
 ## Local development
 
