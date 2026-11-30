@@ -57,14 +57,14 @@ uv pip install --python .venv/bin/python -r backend/requirements.txt -r pipeline
 cp .env.example .env                           # fill in OPENAI_API_KEY, SECRET_KEY
 (cd frontend && npm ci && cp .env.example .env.local)
 
-docker compose up -d db                        # local Postgres+pgvector (or point DATABASE_URL at a Neon dev branch)
+# DATABASE_URL in .env = the Neon dev branch (or: docker compose up -d db, for offline work)
 .venv/bin/python backend/manage.py migrate
 ./fab2make sync                                # load ../data into the DB
 .venv/bin/python backend/manage.py runserver   # API http://127.0.0.1:8000  (docs: /api/docs/)
 (cd frontend && npm run dev)                   # app http://localhost:5173 (serves ../data at /media)
 ```
 
-Docker is only for this local database. Production uses Neon + Cloud Run + GitHub Pages.
+Docker is only for an optional offline database. Production uses Neon + Cloud Run + GitHub Pages.
 
 ## Pipeline
 
@@ -98,27 +98,86 @@ Docker is only for this local database. Production uses Neon + Cloud Run + GitHu
 
 ## Deployment
 
-**Frontend → GitHub Pages.** Settings → Pages → Source: *GitHub Actions*. Set the
-repo variable `VITE_API_BASE_URL` to the Cloud Run URL. `deploy-pages.yml` builds on
-every push touching `frontend/`. Deep links work via a `404.html` copy of the app.
+| Piece | Where | Config |
+|---|---|---|
+| Frontend | GitHub Pages, https://fab2make.github.io/ | repo variable `VITE_API_BASE_URL` |
+| API | Cloud Run `fab2make-api`, project `fab2make`, `us-west1`, https://fab2make-api-641178810969.us-west1.run.app | env vars + Secret Manager (below) |
+| Database | Neon project `fab2make`: branch `production` (live) and `dev` (local work) | — |
+| Media | GitHub Pages of fab2make-data | — |
 
-**API → Cloud Run.**
+### Where the credentials live
+
+| Credential | Stored in | Used by |
+|---|---|---|
+| OpenAI key **fab2make-backend** | Secret Manager `fab2make-openai` | Cloud Run (`OPENAI_API_KEY`) |
+| OpenAI key **fab2make-pipeline** | `app/.env` and GitHub secret `OPENAI_API_KEY` (this repo) | `./fab2make add/embed`, local backend dev |
+| Neon production, pooled (`-pooler` host) | Secret Manager `fab2make-database-url` | Cloud Run (`DATABASE_URL`) |
+| Neon production, direct | GitHub secret `DATABASE_URL` (fab2make-data repo) | `sync-db.yml`: migrate + sync |
+| Neon dev, direct | `app/.env` | local development |
+| Django `SECRET_KEY` | Secret Manager `fab2make-secret-key` | Cloud Run |
+
+Cloud Run runs as the service account `fab2make-api@fab2make.iam.gserviceaccount.com`, which
+can read only those three secrets. Rotate one with
+`printf '%s' NEW | gcloud secrets versions add fab2make-openai --data-file=-`, then redeploy.
+
+**Frontend → GitHub Pages.** Settings → Pages → Source: *GitHub Actions*. `deploy-pages.yml`
+builds on every push touching `frontend/` (or run it by hand after changing
+`VITE_API_BASE_URL`). Deep links work via a `404.html` copy of the app.
+
+**API → Cloud Run.** First deploy (later deploys only need the first line; settings carry over):
 ```bash
-gcloud run deploy fab2make-api --source backend/ --region us-west1 --allow-unauthenticated \
-  --set-env-vars DEBUG=False,ALLOWED_HOSTS=.run.app,CORS_ALLOWED_ORIGINS=https://fab2make.github.io,MEDIA_BASE_URL=https://fab2make.github.io/fab2make-data \
-  --set-secrets SECRET_KEY=fab2make-secret-key:latest,DATABASE_URL=fab2make-database-url:latest,OPENAI_API_KEY=fab2make-openai:latest
+gcloud run deploy fab2make-api --source backend/ --region us-west1 --project fab2make --quiet \
+  --allow-unauthenticated --service-account fab2make-api@fab2make.iam.gserviceaccount.com \
+  --env-vars-file run-env.yaml \
+  --set-secrets SECRET_KEY=fab2make-secret-key:latest,DATABASE_URL=fab2make-database-url:latest,OPENAI_API_KEY=fab2make-openai:latest \
+  --min-instances 0 --max-instances 3 --memory 512Mi --timeout 300
 ```
-Run `python manage.py migrate` once against Neon (the data repo's sync workflow also does it).
+with `run-env.yaml`:
+```yaml
+DEBUG: "False"
+ALLOWED_HOSTS: ".run.app"
+CORS_ALLOWED_ORIGINS: "https://fab2make.github.io"
+CSRF_TRUSTED_ORIGINS: "https://fab2make.github.io"
+MEDIA_BASE_URL: "https://fab2make.github.io/fab2make-data"
+DAILY_LLM_BUDGET_USD: "2.00"
+AI_REQUESTS_PER_IP_PER_HOUR: "40"
+NUM_TRUSTED_PROXIES: "1"
+```
+Change one setting without rebuilding: `gcloud run services update fab2make-api --region us-west1 --update-env-vars DAILY_LLM_BUDGET_USD=5`.
+Cloud Run reserves paths ending in `z`, so the health endpoint is `/api/health/`, not `/healthz`.
 
-**Database → Neon.** Create a project. The first migration enables `vector`. Add the
-secret `DATABASE_URL` (`…?sslmode=require`) to the **data** repo. Its `sync-db.yml`
-then syncs on every push.
+**Database → Neon.** Migrations run in the data repo's `sync-db.yml` on every push (the first
+migration enables `vector`). Cloud Run uses the pooled endpoint; Django turns off server-side
+cursors for it automatically.
 
-**Health check.** `health-check.yml` probes the site, the dataset media and (if the
-variable `API_BASE_URL` or `VITE_API_BASE_URL` is set) the API every 6 hours.
+**Health check.** `health-check.yml` probes the site, the dataset media and the API
+(`/api/health/` reports the paper count) every 6 hours.
+
+### AI spend cap
+
+The `aiquota` app limits OpenAI spend in production:
+
+- Every OpenAI call (chat, AI summary, assistant, brainstorm, AI-search query rewrite and
+  embedding) goes through `papers/ai.py`, which records tokens and estimated cost per model
+  per day in the `aiquota_dailyusage` table. Prices are in `LLM_PRICES_PER_MILLION` in
+  `config/settings.py`; add a row when you change models.
+- Before each call: once today's total (in `AI_BUDGET_TIMEZONE`, default
+  America/Los_Angeles) reaches `DAILY_LLM_BUDGET_USD` (default 2.00), AI endpoints return
+  HTTP 429 "AI features have reached today's limit, please try again tomorrow".
+- Each client IP gets `AI_REQUESTS_PER_IP_PER_HOUR` (default 40) AI requests per hour.
+- Browsing, paper pages and keyword search never call OpenAI and are never limited. AI search
+  over the limit falls back to keyword search and shows a notice.
+- See usage: `python backend/manage.py ai_usage` (with `DATABASE_URL` pointing at production),
+  or Django admin → *AI usage and limits*.
+
+Rough cost per request: AI Summary ≈ $0.05, paper chat ≈ $0.02–0.04 per turn, Assistant ≈ $0.01,
+Brainstorm ≈ $0.005 (≈45K input tokens with gpt-6-luna), AI search < $0.001.
 
 ### Moving users from the old Render database
-Paper primary keys are now stable paper IDs (`3544548.3580692`) instead of integers.
+Done on 2026-11-29. The Render database no longer existed, so the 8 accounts (admin, a test
+user, 6 beta testers) came from the prototype's `local_backup.sql` (2025-08-09). None had
+saved papers. For reference, the procedure was: paper primary keys are now stable paper IDs
+(`3544548.3580692`) instead of integers, so
 ```bash
 pg_dump --data-only -t auth_user -t authtoken_token -t users_profile -t account_emailaddress "$OLD_DB" > users.sql
 psql "$NEON_DB" < users.sql                                   # after migrate

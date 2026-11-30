@@ -4,12 +4,18 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 
-def healthz(_request):
-    return JsonResponse({"status": "ok"})
+def health(_request):
+    """Liveness + database check. (Cloud Run reserves paths ending in "z", e.g. /healthz.)"""
+    from papers.models import Paper
+
+    try:
+        return JsonResponse({"status": "ok", "papers": Paper.objects.count()})
+    except Exception as e:  # report, don't crash, so the health check shows the cause
+        return JsonResponse({"status": "error", "error": type(e).__name__}, status=503)
 
 
 urlpatterns = [
-    path("healthz", healthz),
+    path("api/health/", health),
     path("admin/", admin.site.urls),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),

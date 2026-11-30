@@ -120,7 +120,7 @@ const AssistantPage = () => {
 
     } catch (error) {
       console.error("Assistant API error:", error);
-      const errorMessage = { role: 'assistant', content: "Sorry, I encountered an error. Please try again.", isError: true };
+      const errorMessage = { role: 'assistant', content: (error.response?.status === 429 && error.response.data?.error) || "Sorry, I encountered an error. Please try again.", isError: true };
       setAssistantMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);

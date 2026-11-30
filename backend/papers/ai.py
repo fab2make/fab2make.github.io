@@ -1,4 +1,9 @@
-"""OpenAI + pgvector helpers shared by the papers and chat apps."""
+"""OpenAI + pgvector helpers shared by the papers and chat apps.
+
+Every OpenAI call goes through this module so it can be metered: each function
+checks the daily budget first (aiquota.limits.ensure_budget) and records the
+tokens and estimated cost afterwards.
+"""
 
 import logging
 from functools import lru_cache
@@ -6,6 +11,8 @@ from functools import lru_cache
 import openai
 from django.conf import settings
 from pgvector.django import CosineDistance
+
+from aiquota.limits import AILimitReached, ensure_budget, record_response_usage
 
 logger = logging.getLogger(__name__)
 
@@ -24,11 +31,34 @@ def load_prompt(name: str) -> str:
 
 def complete(prompt: str, model: str | None = None) -> str:
     """Single-turn text completion via the Responses API."""
+    model = model or settings.OPENAI_MODEL_FAST
+    ensure_budget()
     response = get_client().responses.create(
-        model=model or settings.OPENAI_MODEL_FAST,
+        model=model,
         input=[{"role": "user", "content": [{"type": "input_text", "text": prompt}]}],
     )
+    record_response_usage(model, response.usage)
     return response.output_text.strip()
+
+
+def stream_text(api_input: list, model: str):
+    """Start a streamed Responses API call; returns an iterator of text deltas.
+
+    The budget is checked before the call starts, and usage is recorded when the
+    stream reports `response.completed`.
+    """
+    ensure_budget()
+    stream = get_client().responses.create(model=model, input=api_input, stream=True)
+
+    def deltas():
+        for event in stream:
+            kind = getattr(event, "type", "")
+            if kind == "response.output_text.delta":
+                yield event.delta
+            elif kind == "response.completed":
+                record_response_usage(model, getattr(event.response, "usage", None))
+
+    return deltas()
 
 
 def rewrite_query(user_query: str) -> str:
@@ -37,13 +67,18 @@ def rewrite_query(user_query: str) -> str:
         rewritten = complete(prompt, settings.OPENAI_MODEL_FAST)
         logger.info("Query rewritten: %r -> %r", user_query[:80], rewritten[:120])
         return rewritten or user_query
+    except AILimitReached:
+        raise
     except Exception:  # rewriting is an optimisation; never fail the search on it
         logger.exception("Query rewrite failed; using the raw query.")
         return user_query
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:
-    response = get_client().embeddings.create(input=texts, model=settings.OPENAI_EMBEDDING_MODEL)
+    ensure_budget()
+    model = settings.OPENAI_EMBEDDING_MODEL
+    response = get_client().embeddings.create(input=texts, model=model)
+    record_response_usage(model, response.usage)
     return [item.embedding for item in response.data]
 
 

@@ -175,7 +175,9 @@ function PaperDetail() {
       } catch (err) {
         console.error("Blog generation failed:", err);
         // 增强错误提示，如果后端返回了原始输出，可以帮助调试
-        const errorMsg = err.response?.data?.raw_output
+        const errorMsg = err.response?.status === 429 && err.response.data?.error
+          ? err.response.data.error
+          : err.response?.data?.raw_output
           ? `Failed to render blog. Raw AI output: ${err.response.data.raw_output}`
           : "Failed to generate the blog post. Please try again.";
         setError(errorMsg);

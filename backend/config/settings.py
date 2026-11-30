@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "papers.apps.PapersConfig",
     "users.apps.UsersConfig",
     "chat.apps.ChatConfig",
+    "aiquota.apps.AiquotaConfig",
 ]
 
 MIDDLEWARE = [
@@ -90,6 +91,10 @@ DATABASES = {
         ssl_require=config("DB_SSL_REQUIRE", default=True, cast=bool),
     )
 }
+# Neon's pooled endpoint ("-pooler") runs PgBouncer in transaction mode, which
+# doesn't support server-side cursors.
+if "-pooler." in DATABASES["default"].get("HOST", ""):
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -150,6 +155,28 @@ OPENAI_EMBEDDING_MODEL = config("OPENAI_EMBEDDING_MODEL", default="text-embeddin
 EMBEDDING_DIMENSIONS = 1536  # must match papers.PaperChunk.embedding
 
 PROMPTS_DIR = BASE_DIR / "prompts"
+
+# --- AI spend cap and rate limits (aiquota app) -----------------------------------
+# Once today's estimated OpenAI cost reaches this, AI features return a friendly
+# "try again tomorrow" message. Browsing and keyword search are never affected.
+DAILY_LLM_BUDGET_USD = config("DAILY_LLM_BUDGET_USD", default=2.00, cast=float)
+AI_BUDGET_TIMEZONE = config("AI_BUDGET_TIMEZONE", default="America/Los_Angeles")  # when "today" resets
+AI_REQUESTS_PER_IP_PER_HOUR = config("AI_REQUESTS_PER_IP_PER_HOUR", default=40, cast=int)  # 0 = off
+# Proxies in front of Django that append to X-Forwarded-For (Cloud Run: 1).
+NUM_TRUSTED_PROXIES = config("NUM_TRUSTED_PROXIES", default=0 if DEBUG else 1, cast=int)
+
+# USD per 1M tokens, Standard tier, from https://developers.openai.com/api/docs/pricing
+# (checked 2026-11-29). "long" applies when a request has >272K input tokens.
+# Add a row when you switch to a new model; unknown models are billed at the highest rates.
+LLM_PRICES_PER_MILLION = {
+    "gpt-6-luna": {"input": 0.10, "cached_input": 0.01, "output": 0.50,
+                   "long": {"input": 0.20, "cached_input": 0.02, "output": 0.75}},
+    "gpt-6.1-terra": {"input": 1.00, "cached_input": 0.05, "output": 5.00,
+                      "long": {"input": 2.00, "cached_input": 0.10, "output": 7.50}},
+    "gpt-6.2-sol": {"input": 2.00, "cached_input": 0.10, "output": 10.00,
+                    "long": {"input": 4.00, "cached_input": 0.20, "output": 15.00}},
+    "text-embedding-3-small": {"input": 0.02, "output": 0.0},
+}
 
 # --- REST framework / auth ------------------------------------------------------
 

@@ -14,6 +14,7 @@ function PaperList() {
     const [papers, setPapers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [notice, setNotice] = useState('');
     const [nextPageUrl, setNextPageUrl] = useState(null);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
 
@@ -72,6 +73,7 @@ function PaperList() {
         setError('');
         try {
             const response = await axios.get(url, { params });
+            if (isNewSearch) setNotice(response.data.notice || '');
             const newPapers = response.data.results || [];
             setPapers(prev => isNewSearch ? newPapers : [...prev, ...newPapers]);
             setNextPageUrl(response.data.next);
@@ -226,6 +228,7 @@ function PaperList() {
                     onClearFilters={handleClearFilters}
                 />
                 <div className="p-6 md:p-8 space-y-8">
+                    {notice && <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{notice}</div>}
                     {papers.map((paper, index) => {
                         if (papers.length === index + 1) {
                             return (<div ref={lastPaperElementRef} key={paper.id}><PaperCard paper={paper} /></div>);

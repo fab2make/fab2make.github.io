@@ -129,7 +129,9 @@ export const AuthProvider = ({ children }) => {
             setBrainstormResult(response.data.suggestion);
         } catch (error) {
             console.error("Brainstorm request failed:", error);
-            setBrainstormResult("Sorry, we couldn't generate suggestions right now. Please try again later.");
+            setBrainstormResult(error.response?.status === 429 && error.response.data?.error
+                ? error.response.data.error
+                : "Sorry, we couldn't generate suggestions right now. Please try again later.");
         } finally {
             setIsBrainstorming(false);
         }

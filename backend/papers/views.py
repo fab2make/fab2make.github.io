@@ -8,6 +8,8 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from aiquota.limits import AILimitReached, guard_ai_request
+
 from .ai import vector_search_paper_ids
 from .models import Paper
 from .serializers import PaperSerializer
@@ -59,6 +61,13 @@ class PaperList(generics.ListAPIView):
 
     renderer_classes = [JSONRenderer]
     serializer_class = PaperSerializer
+    notice = None  # shown by the frontend, e.g. when AI search fell back to keyword search
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        if self.notice and isinstance(response.data, dict):
+            response.data["notice"] = self.notice
+        return response
 
     def get_queryset(self):
         params = self.request.query_params
@@ -76,16 +85,22 @@ class PaperList(generics.ListAPIView):
 
         if is_ai_search and search_term:
             try:
+                guard_ai_request(self.request)
                 ranked_ids = vector_search_paper_ids(search_term, papers=queryset, max_papers=AI_SEARCH_LIMIT)
+            except AILimitReached as e:
+                # The cap must not break search: fall back to keyword search.
+                self.notice = f"{e.message} Showing keyword search results instead."
+                ranked_ids = None
             except Exception:
                 logger.exception("AI search failed")
                 return Paper.objects.none()
-            queryset = Paper.objects.filter(pk__in=ranked_ids)
-            if sort_order == "relevance":
-                return queryset.order_by(preserve_order(ranked_ids))
-            if sort_order == "earliest":
-                return queryset.order_by("publication_date")
-            return queryset.order_by("-publication_date")
+            if ranked_ids is not None:
+                ai_results = Paper.objects.filter(pk__in=ranked_ids)
+                if sort_order == "relevance":
+                    return ai_results.order_by(preserve_order(ranked_ids))
+                if sort_order == "earliest":
+                    return ai_results.order_by("publication_date")
+                return ai_results.order_by("-publication_date")
 
         if search_term:
             vector = SearchVector(

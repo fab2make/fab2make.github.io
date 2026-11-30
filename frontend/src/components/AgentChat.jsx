@@ -62,7 +62,10 @@ const AgentChat = ({ paperId, messages, setMessages }) => {
                     messages: newMessages
                 })
             });
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            if (!resp.ok) {
+                const body = await resp.json().catch(() => ({}));
+                throw new Error(resp.status === 429 && body.error ? body.error : `HTTP ${resp.status}`);
+            }
 
             // 3. 先在消息里插入一个空的 assistant 占位
             setMessages(prev => [
@@ -106,7 +109,7 @@ const AgentChat = ({ paperId, messages, setMessages }) => {
             console.error('Chat API error:', err);
             setMessages(prev => [
                 ...prev,
-                { role: 'assistant', content: 'chat API error.' }
+                { role: 'assistant', content: err.message.startsWith('HTTP') ? 'chat API error.' : err.message }
             ]);
         } finally {
             setIsLoading(false);

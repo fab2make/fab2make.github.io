@@ -42,5 +42,5 @@ jobs:
       - name: API
         if: env.API != ''
         run: |
-          curl -fsS "$API/healthz"
+          curl -fsS "$API/api/health/"
           curl -fsS -o /dev/null -w "\npapers list %{http_code} %{time_total}s\n" "$API/api/papers/"

@@ -18,7 +18,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from papers.ai import complete, get_client, load_prompt, vector_search_paper_ids
+from aiquota.limits import AILimitReached, guard_ai_request
+from papers.ai import complete, load_prompt, stream_text, vector_search_paper_ids
 from papers.models import Paper
 
 logger = logging.getLogger(__name__)
@@ -73,20 +74,16 @@ class ChatView(APIView):
             elif role == "assistant":
                 api_input.append({"role": "assistant", "content": [{"type": "output_text", "text": content}]})
 
+        guard_ai_request(request)
         try:
-            stream = get_client().responses.create(
-                model=settings.OPENAI_MODEL_CHAT, input=api_input, stream=True
-            )
+            deltas = stream_text(api_input, settings.OPENAI_MODEL_CHAT)
+        except AILimitReached:
+            raise
         except Exception as e:
             logger.exception("OpenAI chat call failed")
             return Response({"error": f"AI model API call failed: {e}"}, status=500)
 
-        def event_stream():
-            for event in stream:
-                if getattr(event, "type", "") == "response.output_text.delta":
-                    yield event.delta
-
-        return StreamingHttpResponse(event_stream(), content_type="text/plain; charset=utf-8")
+        return StreamingHttpResponse(deltas, content_type="text/plain; charset=utf-8")
 
 
 # --- AI Summary ("blog") -------------------------------------------------------------
@@ -242,8 +239,11 @@ class GenerateBlogView(APIView):
             "## Now, follow these instructions to generate a structured blog post based on the paper's content:\n"
             f"{instructions}"
         )
+        guard_ai_request(request)
         try:
             raw_output = complete(prompt, settings.OPENAI_MODEL_SUMMARY)
+        except AILimitReached:
+            raise
         except Exception as e:
             logger.exception("Blog generation call failed")
             return Response({"error": f"Failed to process request with AI model: {e}"}, status=500)
@@ -276,6 +276,7 @@ class AssistantChatView(APIView):
         if not question:
             return Response({"error": "No user message found in history."}, status=400)
 
+        guard_ai_request(request)
         try:
             paper_ids = vector_search_paper_ids(question, max_papers=5, max_chunks=15)
             if paper_ids:
@@ -305,6 +306,8 @@ class AssistantChatView(APIView):
                 f"User Question: {question}"
             )
             return JsonResponse({"response_text": complete(prompt, settings.OPENAI_MODEL_CHAT)})
+        except AILimitReached:
+            raise
         except Exception as e:
             logger.exception("Assistant pipeline failed")
             return Response({"error": f"An error occurred in the AI pipeline: {e}"}, status=500)
@@ -333,6 +336,7 @@ class BrainstormView(APIView):
         if not user_query:
             return Response({"error": "A query string is required."}, status=400)
 
+        guard_ai_request(request)
         try:
             prompt = (
                 "<paper_summaries>\n"
@@ -341,6 +345,8 @@ class BrainstormView(APIView):
                 f"{load_prompt('brainstorm_prompt.txt').format(user_query=user_query)}"
             )
             text = complete(prompt, settings.OPENAI_MODEL_FAST)
+        except AILimitReached:
+            raise
         except Exception as e:
             logger.exception("Brainstorm call failed")
             return Response({"error": f"An unexpected error occurred with the AI model: {e}"}, status=500)
