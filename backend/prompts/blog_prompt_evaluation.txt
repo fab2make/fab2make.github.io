@@ -1,0 +1,28 @@
+### Evaluation Section
+
+- **Definition**: A structured summary of the **technical performance and characterization** of the fabricated artifact or system.
+- **Instructions**: Determine the length and depth of the summary based on the **`Level of Detail Requirement for Evaluation Section`**. The final output must be a single, valid JSON object following this exact structure and adhering to the rules for each field:
+    
+    ```json
+    {{
+        "heading": "Evaluation",
+        "content": [
+          {
+            "eval_what": "",
+            "result": "",
+            "figure": []
+          }
+        ],
+        "section": []
+    }}
+    ```
+    
+    - **Crucial Rule**: You **must ignore all qualitative studies** (user studies, interviews, workshops, etc.). Focus exclusively on **quantitative benchmarks and technical experiments**.
+    - **Sub-Field Instructions**
+        - **`heading`**: This is a fixed value. It must always be the string "Evaluation".
+        - **`content`**: Analyze the paper's **Evaluation, Results, or Experiments** section. For each distinct technical test, create one JSON object in the `content` list with the following fields:
+        - **`eval_what`**: A concise string describing what was measured.
+        - **`result`**: A string summarizing the key finding of that test, prioritizing quantitative data.
+        - **`figure`**: A list of strings (`list[str]`) indicating the specific figures that display the result of this test. List their primary labels (e.g., `"Figure 1"`, `"Figure 3"`). Omit all sub-labels (i.e., use `"Figure 2"`, not `"Figure 2a"` or `"Figure 2(a)"`). Use an empty list `[]` for this field if no figure applies.
+    - **`section`**: Provide a list of strings (`list[str]`) containing the full names and numbers of all source sections you referred to when gathering all the evaluation data (e.g., `["5. Experiments", "5.2 Performance Benchmark"]`).
+- **Level of Detail Requirement for Evaluation Section**: **`{evaluation_detail_lv}`**

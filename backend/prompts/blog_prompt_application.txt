@@ -1,0 +1,28 @@
+### Application Section
+
+- **Definition**: A list of all the specific application examples demonstrated in the paper. These examples include prototypes made by researchers or output from workshops or user studies.
+- **Instructions**: Search the entire paper, including all figures, to identify **ALL** distinct **application examples** from the paper. Determine the length and depth of the application description based on the **`Level of Detail Requirement for Application Section`**. The final output must be a single, valid JSON object following this exact structure and adhering to the rules for each field:
+    
+    ```json
+    {{
+      "heading": "Application",
+      "content": [
+        {
+          "title": "",
+          "figure": [],
+          "description": ""
+        }
+      ],
+      "section": []
+    }}
+    ```
+    
+    - **Sub-Field Descriptions**:
+        - **`heading`**: This is a fixed value. It **must** always be the string `"Application"`.
+        - **`content`**: This will be a list of objects (`list[object]`). For each distinct application found in the paper, create one object in this list. If no specific applications are demonstrated, this must be an empty list `[]`.
+            - **`title`**: Write a clear, engaging, and accessible title for the application (5–12 words).
+            - **`figure`**: Provide a list of strings (`list[str]`) for all figures that illustrate this specific application. For each application, search the entire paper to find **all figures** that illustrate it. Your goal is **completeness**. You **must** include all the specific, detailed figures associated with that application. Omit sub-labels (e.g., use "Figure 8", not "Figure 8a"). If no figure applies, use an empty list `[]`.
+                - Tip: Once you locate the paragraph in the paper that describes a specific application, the reference to its detailed figure (e.g., (Fig. 19), Figure 19) is usually in that same section of text.
+            - **`description`**: Write a coherent paragraph explaining the application. The length and content of this paragraph must adhere to the specified **`Level of Detail Requirement for Application Section`.**
+        - **`section`**: Provide a list of strings (`list[str]`) containing the full names and numbers of all source sections where the application examples were described (e.g., `["4. Applications"]`).
+- **Level of Detail Requirement for Application Section**: **`{application_detail_lv}`**

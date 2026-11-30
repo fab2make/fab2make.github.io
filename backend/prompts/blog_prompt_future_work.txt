@@ -1,0 +1,18 @@
+### Future Directions Section
+
+- **Definition**: An inspiring summary of what comes next—outlining potential improvements, current challenges to overcome, and **new creative projects** that could be built upon this work.
+- **Instructions**: Determine the length and depth of the summary based on the **`Level of Detail Requirement for Future Directions Section`**. The final output must be a single, valid JSON object following this exact structure and adhering to the rules for each field:
+    
+    ```json
+    {{
+        "heading": "Future Directions",
+        "content": "",
+        "section": []
+    }}
+    ```
+    
+    - **Sub-Field Instructions**:
+        - **`heading`**: This is a fixed value. It must always be the string "Future Directions".
+        - **`content`**: Based on the specified `Level of Detail Requirement`, analyze the paper's **Future Work, Limitations, or Discussion/Conclusion** sections. Summarize the authors' suggestions for what could be improved or built next into a single, forward-looking paragraph.
+        - **`section`**: Provide a list of strings (`list[str]`) containing the full names and numbers of all source sections you referred to (e.g., `["6. Discussion and Future Work", "7. Conclusion"]`).
+- **Level of Detail Requirement for Future Directions Section**: **`{future_work_detail_lv}`**

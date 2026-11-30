@@ -1,0 +1,18 @@
+### Problem/Opportunity Section
+
+- **Definition**: A concise summary that sets the stage for the research, explaining the core problem, existing limitations, or new opportunities that this work addresses.
+- **Instructions**: Determine the length and depth of the summary based on the **`Level of Detail Requirement for Problem/Opportunity Section`**. The final output must be a single, valid JSON object following this exact structure and adhering to the rules for each field:
+    
+    ```json
+    {{
+        "heading": "Problem/Opportunity",
+        "content": "",
+        "section": []
+    }}
+    ```
+    
+    - **Sub-Field Descriptions**:
+        - **`heading`**: This is a fixed value. It must always be the string "Problem/Opportunity".
+        - **`content`**: Based on the specified **`Level of Detail Requirement for Problem/Opportunity Section`**, analyze the paper's Introduction, Motivation, and Related Work sections. Synthesize the key challenge or gap this research aims to solve and/or the new opportunities/capabilities this work enables into a single, compelling paragraph. Answer the question: "Why was this work necessary?"
+        - **`section`**: Provide a list of strings (`list[str]`) containing the full names and numbers of all source sections you referred to (e.g., `["1. Introduction", "2.1 Background"]`).
+- **Level of Detail Requirement for Problem/Opportunity Section**: **`{problem_opportunity_detail_lv}`**

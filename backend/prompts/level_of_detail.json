@@ -1,0 +1,32 @@
+{
+    "application":{
+        "Detailed": "For each application's `description`, provide a comprehensive paragraph (4–6+ sentences) that addresses all relevant points: What it is, how it works, who it's for, where it might be deployed, why it's unique, and a summary of its fabrication.",
+        "Standard": "For each application's `description`, provide a balanced paragraph (2–4 sentences) that covers the essentials: What the application is, how it works, and a summary of its fabrication.",
+        "Concise": "For each application's `description`, provide a high-level, single-sentence summar**y** that only answers the question, 'What is this application example about?'"
+    },
+    "problem_opportunity":{
+        "Detailed": "Provide an in-depth analysis of the problem/opportunity space. Write a full paragraph (4-6 sentences) that explains the background, specific limitations of prior work, and the full scope of the opportunity this research addresses.",
+        "Standard": "Offer a balanced explanation of the core problem/opportunity. Write 2-4 sentences that clearly state the primary challenge or opportunity and why it is significant.",
+        "Concise": "State only the single, most critical problem or opportunity. Limit the response to a single, impactful sentence."
+    },
+    "method": {
+        "Detailed": "The `main_steps` and `build_hardware_steps` lists should form a comprehensive, tutorial-style guide from a maker's perspective. Capture every small action as a separate step and must include any specific parameters, quantities, or settings mentioned (e.g., 'dry at 80°C,' 'use 50% polyurethane dispersion').",
+        "Standard": "The step lists should represent a clear, balanced workflow. Group minor actions into logical parent steps, focusing on the key operational milestones. Provide enough detail for an experienced maker to replicate the process without being overly verbose.",
+        "Concise": "The step lists should be a high-level overview, containing only the 3–5 major phases of the process. Omit fine-grained details and sub-steps to quickly communicate the core technique."
+    },
+    "related_work": {
+        "Detailed": "Identify and list **7–10** of the most significant related projects. Provide a thorough analysis of their contents and connections to the current work. Assume the reader wants a comprehensive understanding of the research landscape.",
+        "Standard": "Identify and list **4–6** of the most significant related projects. Provide a balanced summary of their contents and relationship, suitable for a general audience seeking key context or other interesting research in this domain.",
+        "Concise": "Identify and list only the **2–3** most significant related projects. Keep the content and relationship description brief and to the point."
+    },
+    "future_work": {
+        "Detailed": "Provide a comprehensive list of all future possibilities mentioned. Detail each limitation, potential improvement, and new application idea discussed by the authors. Write **1–2 full paragraphs**.",
+        "Standard": "Summarize the **3–4 most significant** future directions. Create a balanced overview covering the key limitations to address and the most exciting new project avenues. Write a single, clear paragraph (approx. **4–6 sentences**).",
+        "Concise": "Extract the **1–2 most inspiring or impactful** future ideas. This should be a brief, high-level glimpse of what's next, limited to **2-3 sentences**."
+    },
+    "evaluation": {
+        "Detailed": "Provide a comprehensive list of all distinct technical evaluations mentioned in the paper. For each test, the `result` field should offer a thorough summary, including relevant parameters or context.",
+        "Standard": "Select the 3–4 most significant technical evaluations that cover the core claims of the paper. For each test, the `result` field should be a clear, single sentence summarizing the key outcome and data.",
+        "Concise": "Identify only the 1-2 ****most critical technical evaluation that best proves the paper's main contribution. The `result` field should be a brief, headline statement of the main finding."
+    }
+}

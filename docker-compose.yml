@@ -1,0 +1,15 @@
+# Local development database: Postgres 17 + pgvector (mirrors Neon).
+#   docker compose up -d db
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: fab2make
+      POSTGRES_PASSWORD: fab2make
+      POSTGRES_DB: fab2make
+    ports:
+      - "5433:5432"   # 5433 so it doesn't clash with a Homebrew Postgres on 5432
+    volumes:
+      - fab2make-db:/var/lib/postgresql/data
+volumes:
+  fab2make-db:

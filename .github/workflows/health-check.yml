@@ -1,0 +1,46 @@
+# Periodically check that the site, the dataset media, and the API respond.
+# A failed run sends the usual GitHub Actions failure e-mail.
+#
+# Optional variable: API_BASE_URL (Cloud Run URL). Without it, the API check is skipped.
+name: Health check
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # every 6 hours
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Deploy site"]
+    types: [completed]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://fab2make.github.io
+      DATA: https://fab2make.github.io/fab2make-data
+      API: ${{ vars.API_BASE_URL || vars.VITE_API_BASE_URL }}
+    steps:
+      - name: Website
+        run: curl -fsS -o /dev/null -w "site %{http_code} %{time_total}s\n" "$SITE/"
+
+      - name: Dataset media (index, a teaser image, a PDF)
+        run: |
+          curl -fsS "$DATA/index.json" -o index.json
+          python3 - <<'PY' > urls.txt
+          import json
+          papers = json.load(open("index.json"))["papers"]
+          print(len(papers), "papers")
+          img = next(p for p in papers if p.get("teaser"))
+          pdf = next(p for p in papers if p.get("pdf"))
+          print(img["teaser"]); print(pdf["pdf"])
+          PY
+          head -1 urls.txt
+          tail -n 2 urls.txt | while read url; do
+            curl -fsS -o /dev/null -w "%{http_code} %{content_type} $url\n" "$url"
+          done
+
+      - name: API
+        if: env.API != ''
+        run: |
+          curl -fsS "$API/healthz"
+          curl -fsS -o /dev/null -w "\npapers list %{http_code} %{time_total}s\n" "$API/api/papers/"

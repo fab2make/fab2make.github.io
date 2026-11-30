@@ -1,0 +1,11 @@
+# Paper-ingestion pipeline (runs locally; never touches the database)
+openai>=2.0
+pymupdf>=1.26
+pillow>=11.0
+requests>=2.32
+beautifulsoup4>=4.13
+lxml>=5.0
+python-dotenv>=1.1
+tqdm>=4.67
+# Optional: only needed when a publisher page blocks plain HTTP requests (ACM/Cloudflare)
+#   pip install playwright && playwright install chromium

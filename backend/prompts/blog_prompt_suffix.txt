@@ -1,0 +1,20 @@
+### Final output instructions
+
+You have been provided with instructions for one or more sections. Your final task is to process each set of instructions sequentially and combine the resulting JSON objects into a single, final JSON array (a list of objects). The order of the objects in this final list must exactly match the order in which the section instructions were presented in this prompt. For example, if you were given instructions for an 'Application Section' then a 'Method Section', your final, complete output should be a single JSON list structured like this:
+
+```json
+[
+  {
+    "heading": "Application",
+    "content": [...],
+    "section": [...]
+  },
+  {
+    "heading": "Method",
+    "content": {...},
+    "section": [...]
+  }
+]
+```
+
+Now, analyze the provided research paper and generate the complete JSON list according to all preceding rules.

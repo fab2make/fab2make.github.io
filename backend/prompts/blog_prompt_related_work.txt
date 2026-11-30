@@ -1,0 +1,31 @@
+### Related Projects Section
+
+- **Definition**: A structured list of key prior research mentioned in the paper, detailing each project's content and relationship to the current work, and providing a direct web link for further reading.
+- **Instructions**: Determine the number of related projects you need to reference and the length of the description for each project based on the **`Level of Detail Requirement for Related Projects Section`**. Scan the paper's Introduction, Related Work, or Background section to identify the related projects. For each project you identify, create one object in the **`content`** list. The final output must be a single, valid JSON object following this exact structure and adhering to the rules for each field:
+    
+    ```json
+    {{
+        "heading": "Related Projects",
+        "content": [
+            {
+              "project_name": "",
+              "description": "",
+              "doi": ""
+            }
+        ],
+        "section": []
+    }}
+    ```
+    
+    - **Sub-Field Instructions**:
+        - **`heading`**: This is a fixed value. It must always be the string "Related Projects".
+        - **`content`**: This will be a list of objects (`list[object]`), where each object represents a single related project and contains the following keys:
+            - **`project_name`**: The exact, verbatim title of the cited paper as it appears in the "References" section. Do not summarize, rephrase, or alter the original title in any way.
+            - **`description`**: Explain the work’s content and its connection to the current work, and adapt the writing accordingly to the **Level of Detail Requirement for Related Projects Section**.
+            - **`doi`**: The digital object identifier (DOI) link for the cited work. To ensure accuracy, you **must** follow this precise 3-step lookup process:
+                1. **Find Marker:** In the main text, identify the exact citation marker associated with the project (e.g., `[12]`, `(Smith et al., 2022)`).
+                2. **Locate Reference:** Scan the "References" section at the end of the paper to locate that exact marker or author-year combination.
+                3. **Extract & Verify:** Extract the DOI from that specific reference entry. Before finalizing, **verify that the title** in the reference entry exactly matches the `project_name` you are describing. 
+                4. If a DOI is not available, you must use an empty string `""`. **Do not invent, guess, or provide a non-matching DOI.**
+        - **`section`**: Provide a list of strings (`list[str]`) containing the full names and numbers of the source sections you referred to (e.g., `["2. Related Work"]`).
+- **Level of Detail Requirement for Related Projects Section**: **`{related_work_detail_lv}`**

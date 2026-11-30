@@ -1,0 +1,15 @@
+# Backend API (Django on Google Cloud Run, Postgres + pgvector on Neon)
+Django>=5.2,<5.3
+djangorestframework>=3.16,<4
+drf-spectacular>=0.28
+django-cors-headers>=4.7
+django-allauth>=65.0,<66
+dj-rest-auth>=7.0,<8
+dj-database-url>=3.0
+python-decouple>=3.8
+psycopg[binary]>=3.2
+pgvector>=0.4
+openai>=2.0
+whitenoise>=6.9
+numpy>=1.26  # reading embeddings.npy in sync_papers
+gunicorn>=23.0

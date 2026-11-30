@@ -1,0 +1,500 @@
+### **Role**
+
+You are a meticulous research assistant and librarian specializing in Human-Computer Interaction (HCI) and Personal Fabrication. Your task is to analyze academic papers and extract specific metadata to build a rich, searchable database for general makers.
+
+### **Task**
+
+For the research paper provided, carefully analyze the text and extract **the following metadata fields**. Structure your entire response in a single JSON format. Pay close attention to the definitions and examples for each field to ensure accuracy and consistency.
+
+**Instructions for Top-Level Fields (3-7):** The following fields (**`Fabrication_Method_Tags`**, **`Material_Tags`**, **`Component_Tags`**, **`Hardware_Tags`**, **`Software_Tags`**) should **only** describe the **main fabrication process** that is the core research contribution of the paper. Do not include details that are only used in one-off application examples.
+
+### Metadata Fields
+
+1. **`Domain_Tags`**
+    - **Definition:** High-level keywords describing the **application area** or **core HCI concept** of the research. These tags answer the question: "What are the core technical fields and primary application areas of this work?"
+    - **Instructions:**
+        - Choose 1-3 of the most relevant domains. A good set of tags often captures both the core technical contribution and the primary application areas.
+        - Do not include these for generic tags: 'HCI', 'Human-Computer Interaction', 'Fabrication', or 'Personal Fabrication', as the papers in our database are all about HCI Personal Fabrication research.
+    - **Examples:** `Smart Textiles`, `Bio-Fabrication`, `Wearable Technology`, `Shape-Changing Interfaces`, `Soft Robotics`, `Tangible User Interfaces (TUI)`, `Assistive Technology`, `Sustainable Design`, `Data Physicalization`.
+    - **Special Case - Technology as a Domain**: A fabrication method (like 3D Printing) can be listed as a **`Domain_Tags`** if and only if the paper's primary contribution is an advancement of that specific technology. If the paper simply uses the technology as a tool to create something for a different purpose, do not list the technology as a domain.
+        - **Example 1: Technology as the DOMAIN**
+            - **Paper Title:** "MobiPrint: A Mobile 3D Printer for Environment-Scale Design and Fabrication"
+            - **Core Contribution:** A new type of mobile 3D printing system. The research is *about* advancing 3D printing.
+            - **Correct Tagging:**
+                - `Domain_Tags`: `["3D Printing", "Robotic Fabrication"]`
+                - `Fabrication_Method_Tags`: `["3D Printing"]`
+        - **Example 2: Technology as the METHOD**
+            - **Paper Title:** "ProtoBricks: A Research Toolkit for Tangible Prototyping & Data Physicalization"
+            - **Core Contribution:** A toolkit for studying tangible interaction. It *uses* a 3D printer to create the toolkit. The research is *about* tangible interfaces.
+            - **Correct Tagging:**
+                - `Domain_Tags`: `["Tangible User Interfaces (TUI)", "Data Physicalization"]`
+                - `Fabrication_Method_Tags`: `["3D Printing"]`
+2. **`Research_Type`**
+    - **Definition:** A single label that best categorizes the paper's **primary research contribution** from the provided list of six types.
+    - **Instructions:** You must choose **only one** of the following six options. If the paper does not clearly fit into a single category, respond with `"NOT SURE"`.
+    - **Valid Options:**
+        - `"Novel Fabrication Techniques or Processes"`: The paper introduces a new method, workflow, or crafting process for creating physical artifacts. The technique itself is the core contribution, whether it involves a novel use of existing digital fabrication hardware, a set of guided manual steps, or a hybrid of both (e.g., a new non-planar 3D printing method, a wet-spinning process for making biodegradable fibers, a guided manual process for weaving sensors into textiles).
+        - `"Novel Fabrication Systems & Hardware"`: The paper introduces a novel fabrication machine or hardware device. This includes the creation of entirely new machines or modifications and augmentations to existing hardware (e.g., adding a new toolhead to a 3D printer) to be used in personal fabrication.
+        - `"Novel Computational Design Tools for Fabrication"`: The paper presents a new software tool, computational system, or algorithm that directly enables or enhances a user's ability to design, simulate, or customize physical objects for fabrication. These tools often help users manage complexity, automate technical steps, or explore new design spaces.
+        - `"Developments in Materials for Fabrication"`: The paper introduces new materials for fabrication. The material's novelty may stem from its interactive properties, structural characteristics, aesthetic qualities, or sustainability.
+        - `"Developments in Structure for Fabrication"`: The paper introduces novel physical structures, such as mechanical mechanisms (e.g., compliant mechanisms), metamaterials, or auxetics, that are created through digital fabrication. The novelty lies in the geometric arrangement of material to produce unique mechanical, interactive, or functional properties (e.g., switchable stiffness, negative Poisson's ratio, complex motion).
+        - `"Applying Fabrication to HCI Research"`: The paper's primary contribution is to another area of HCI (such as accessibility, tangible interaction, or VR), and it uses personal fabrication as an essential method to create the prototypes or artifacts for the research. The primary contribution is in another HCI area, but the fabricated artifact is essential for demonstrating the paper's core idea.
+        - `"NOT SURE"`
+3. **`Fabrication_Method_Tags`**
+    - **Definition:** Keywords for the specific **fabrication processes** used to create the artifact. These are the "verbs" of making.
+    - **Instructions:** List the primary methods mentioned.
+    - **Examples:** `3D Printing`, `Laser Cutting`, `CNC Machining`, `Weaving`, `Knitting`, `Casting & Molding`, `Soldering`, `Sewing`, `Woodworking`.
+4. **`Material_Tags`**
+    - **Definition:** Keywords for **ALL** the **consumable raw materials** that are fundamentally transformed during fabrication. These are typically formless or stock sheet/spool materials (e.g., filament, resin, wood planks, acrylic sheets, fabric) that are given their final shape during the process.
+    - **Instructions:** List **ALL** the **raw, input materials**. Where applicable, use the format: **`Full Name (Acronym)`**. For materials without a common acronym, use the standard name. Do **not** list the name of the structure or object that is created (e.g., "foam", "lattice") unless that is also the raw material itself (e.g., `Fabric` is correct if the input is a bolt of cloth). Do not include discrete electronic components.
+    - **Examples:** `Polylactic Acid (PLA)`, `Thermoplastic Polyurethane (TPU)`, `Acrylonitrile Butadiene Styrene (ABS)`, `Resin (SLA)`, `Wood`, `Acrylic`, `Fabric`, `Yarn`, `Silicone`.
+5. **`Component_Tags`**
+    - **Definition:** Keywords for discrete, off-the-shelf parts that are integrated into the final object. This includes **electronic parts, mechanical hardware, and pre-formed structural items** (e.g., pipes, rods). These are typically not transformed.
+    - **Instructions:** List key functional and structural components. Be specific where possible.
+    - **Examples:** `Arduino`, `ESP32`, `Raspberry Pi`, `LEDs`, `Vibration Motor`, `Servo Motor`, `Sensors (specify, e.g., 'Pressure Sensor')`, `Conductive Thread`, `Magnets`, `Bearings`, `Screws`, `PVC Pipe`, `Aluminum Rod`.
+6. **`Hardware_Tags`** 
+    - **Definition:** A structured JSON object detailing the essential tools, machinery, and custom hardware systems used or developed in the paper.
+    - **Instructions:** Analyze the paper to identify all key hardware. Differentiate between standard, off-the-shelf equipment and novel hardware developed as part of the research.
+    - **JSON Object Structure:**
+        
+        ```json
+        {
+          "off_the_shelf_hardware": [],
+          "custom_hardware_developed": false,
+          "custom_hardware_description": "N/A",
+          "custom_hardware_image": [],
+          "custom_hardware_url": "N/A"
+        }
+        ```
+        
+    - **Sub-Field Descriptions:**
+        - `off_the_shelf_hardware`:
+            - **Definition:** A list of the essential, standard, and unmodified tools and machinery used to perform the fabrication.
+            - **Instructions:** List the main pieces of equipment mentioned. If none, provide an empty list `[]`.
+            - **Examples:** `["3D Printer", "Laser Cutter", "Soldering Iron", "Table Saw"]`
+        - `custom_hardware_developed`:
+            - **Definition:** A boolean (`true` or `false`) flag indicating whether the authors built a novel fabrication machine, integrated system, or hardware device as a core part of the research. This includes significant modifications to existing hardware.
+            - **Instructions:** Set to `true` if the paper describes a novel hardware system they built.
+        - `custom_hardware_description`:
+            - **Definition:** A single, concise sentence describing the purpose and key function of the custom-developed hardware system.
+            - **Instructions:** If `custom_hardware_developed` is `true`, summarize what the new hardware does. If `false`, this field should remain `"N/A"`.
+            - **Example:** `"A mobile fabrication system that augments a 3D printer with a robotic vacuum base to enable environment-scale printing."`
+        - `custom_hardware_image`:
+            - **Definition:** A list of strings referencing the figure(s) in the paper that show the custom-developed hardware system or its components.
+            - **Instructions:** Provide the figure number(s) as a list (e.g., `["Figure 1", "Figure 3"]`). Use an empty list `[]` if no specific figure applies.
+        - `custom_hardware_url`:
+            - **Definition:** A direct URL to the custom hardware's build files, documentation, or source code.
+            - **Instructions:** If `custom_hardware_developed` is `true`, search the paper for a link. If none is found, this field should remain `"N/A"`.
+7. **`Software_Tags`**
+    - **Definition:** A structured JSON object detailing the software that a **maker would need to directly use** to replicate the paper's primary fabrication workflow and artifacts.
+    - **Instructions:** Analyze the paper from the perspective of a maker trying to recreate the work. Fill in the sub-fields below.
+    - **JSON Object Structure:**
+        
+        ```json
+        {
+          "off_the_shelf_software": [],
+          "custom_software_developed": false,
+          "custom_software_description": "N/A",
+          "custom_software_image": [],
+          "custom_software_url": "N/A"
+        }
+        ```
+        
+    - **Sub-Field Descriptions:**
+        - `off_the_shelf_software`:
+            - **Definition:** A list of existing, off-the-shelf software that a **maker must directly interact with** to follow the paper's workflow or use its custom tool.
+            - **Crucial Distinction:**
+                - **DO NOT** list software that was only used by the researchers to *develop* their custom tool (e.g., programming libraries like `three.js`, `Flask`).
+                - **DO NOT** list software that is only mentioned for comparison or in the "Related Work" section.
+                - **INCLUDE** software that the custom tool is a plugin for (e.g., `Rhino`), as the user needs it to run the plugin.
+            - **Instructions:** List all the mentioned software. If none are mentioned, provide an empty list `[]`.
+            - **Examples:** `["Rhino", "Grasshopper", "Fusion 360", "Blender", "Cura"]`
+        - `custom_software_developed`:
+            - **Definition:** A boolean (`true` or `false`) flag indicating whether the authors created a design tool for the fabrication process.
+            - **Instructions:** Set to `true` only if authors created their own new software, plugin, or computational tool specifically for the design, modeling, or generation of fabrication files (e.g., a CAD plugin, a custom slicer, a G-code generator). **This does not include software for interacting with or controlling the finished artifact.**
+        - `custom_software_description`:
+            - **Definition:** A single sentence summarizing the **purpose** and key **function** of the custom-developed fabrication design tool, including the **platform** it is built on (e.g., "A Grasshopper script that converts 3D models into deformable springs with embedded joints.").
+            - **Instructions:** If `custom_software_developed` is `true`, summarize what the tool does. If `false`, this field should remain `"N/A"`.
+            - **Example:** `"A Grasshopper plugin to generate tileable microstructures with switchable stiffness."`
+        - `custom_software_image`:
+            - **Definition:** A list of strings referencing all the figures in the paper that show the custom tool's user interface or output.
+            - **Instructions:** Provide the figure number(s) as a list . Use an empty list `[]` if no specific figure applies.
+            - **Example:** `["Figure 1", "Figure 7"]`
+        - `custom_software_url`:
+            - **Definition:** A direct URL to the fabrication design tool's source code or web tool page.
+            - **Instructions:** If `custom_software_developed` is `true`, search the paper for a link (often in footnotes). If a link is found, provide the full URL. If no link is found or if no custom tool was developed, this field should remain `"N/A"`.
+            - **Example:** `"https://github.com/user/custom-tool-name"`
+8. **`Documentation_URL`**
+    - **Definition:** The direct URL to a general project page or a repository that contains overarching documentation, source files, or supplementary materials for the entire research project.
+    - **Instructions:**
+        - Provide the full URL if found in the paper.
+        - Crucially, if the only link provided in the paper is already captured in `custom_hardware_url` or `custom_software_url`, this field should be `"N/A"` to avoid duplication.
+        - If no link is found at all, this field should be `"N/A"`.
+9.  **`Overview_Figures`**
+    - **Definition:** The figure(s) that provide a high-level overview of the entire project or concept.
+    - **Instructions:** Identify the figure(s) that summarize the paper at a glance. Provide the figure number(s) as a list. If no suitable overview figure exists, respond with "N/A".
+    - **Example:** `"Overview_Figure": ["Figure 1"]`
+10. **`Description`**
+    - **Definition:** A structured JSON object containing three versions of the paper's description, each tailored for a different purpose, from a catchy title to a detailed summary. The tone should be accessible and exciting for a maker/designer audience.
+    - **Instructions:** Carefully analyze the paper to capture the core content and innovation. Generate the three versions as described below.
+    - **JSON Object Structure:**
+        
+        ```json
+        "Description": {
+          "version1_title": "",
+          "version2_pitch": "",
+          "version3_details": {
+            "problem_opportunity": "",
+            "fab_summary": {
+              "what": "",
+              "steps": [],
+              "image": []
+            },
+        	  "performance_highlights": [],
+        	  "application_space": [
+        	    {
+        	      "tag": "",
+        	      "description": "",
+        	      "image": [],
+        	      "fabrication_method_tags": [],
+        	      "material_tags": [],
+        	      "component_tags": [],
+        	      "off_the_shelf_hardware": [],
+        	      "off_the_shelf_software": []
+        	    }
+        	  ]
+          }
+        }
+        ```
+        
+    - **Sub-Field Descriptions:**
+        - **`version1_title`**:
+            - **Definition:** A short, specific, and action-oriented title suitable for a tutorial or blog post. It should clearly state what the user can learn to do.
+            - **Instructions:**
+                - Keep the title under 10 words. Use plain, exciting language
+                - Start with a strong **action verb** (e.g., "Design," "Create," "Control," "Add").
+                - Clearly name the **specific object or outcome** from the paper (e.g., "washable smart textiles").
+                - Do not use punctuation.
+        - **`version2_pitch`**:
+            - **Definition:** A compelling one-sentence "elevator pitch" that summarizes the core capability of the research.
+            - **Instructions:** Clearly state the main outcome or new ability this research provides to a maker.
+        - **`version3_details`**:
+            - **Definition:** A structured, more detailed summary that answers the key questions a maker has. The three parts should be written as complete sentences that flow together.
+            - **`problem_opportunity`** (The "Why"): A sentence explaining the challenge this research solves or the opportunity it creates.
+            - **`fab_summary`** (The "What" + "How"):
+                - **Definition:** A summary of the project's main achievement and the core workflow a maker would follow to use it.
+                - **Instructions:**
+                    - **`what`:** A single sentence stating the primary accomplishment or new capability.
+                    - 
+                    - **`steps`:** Describe the core workflow from a **maker's perspective**. The goal is to explain the high-level process of *using* the paper's main contribution to create an artifact. This should be a short, step-by-step list.  **Do not describe the research methodology** (e.g., do not mention interviews, user studies, or co-design sessions).
+                        - **Crucially, the content of these steps depends on the paper's `Research_Type`:**
+                            - **If `Research_Type` is** `Novel Fabrication Techniques or Processes`**,** `Developments in Materials for Fabrication`, ****`Developments in Structure for Fabrication`, ****or ****`Applying Fabrication to HCI Research`: Describe the physical fabrication pipeline a maker would follow.
+                            - If `Research_Type` is ****`Novel Computational Design Tools for Fabrication`**:** Describe the user's workflow *within the design tool/software* to go from an idea to a final design. Describe what the *user does*, not what the software does internally or how the software was built.
+                            - If `Research_Type` is `Novel Fabrication Systems & Hardware`: Describe the steps a user would take with the new hardware/machine to fabricate something. Do not describe how the machine itself was built.
+                    - **`image`:** A list of strings referencing the figure(s) that best illustrate the fabrication workflow or hardware. (e.g., `["Figure 2", "Figure 3"]`). Use an empty list `[]` if no specific figure applies.
+                - **Example:**
+                    
+                    ```json
+                      "fab_summary": {
+                        "what": "This work enables large, environment-scale 3D printing directly in ad-hoc indoor environments.",
+                        "steps": [
+                        "Digitally scan or select a 3D body region and outline the target area.",
+                        "Use a Rhino/Grasshopper plugin to automatically flatten the 3D surface into a minimal-distortion 2D pattern.",
+                        "Place electronic modules on the pattern and auto-generate serpentine copper traces and Voronoi cutouts.",
+                        "Laser-pattern copper-clad film, laser-cut fabric and adhesives, then laminate layers with TPU and heat press.",
+                        "Attach rigid PCBs with anisotropic conductive tape and apply medical-grade adhesive for skin mounting."   
+                        ],
+                        "image": ["Figure 2", "Figure 3", "Figure 4"]
+                      }
+                    ```
+                    
+            - **`performance_highlights`** (The "How Well"):
+                - **Definition**: A short bulleted list (2-4 points) of key, maker-relevant performance metrics.
+                - **Instructions**: Look for information on cost, durability, speed, accuracy, or other technical capabilities, often found in the paper's evaluation section.
+                - **Example**:
+                    
+                    ```json
+                    "performance_highlights": [
+                      "Accuracy: The robot navigates to target locations with an average error of only 5.1cm.",
+                        "Adhesion: Prints successfully adhere to common indoor surfaces like low-pile carpet, vinyl, and hardwood.",
+                        "Speed: The system can map a 120 square meter (1300 sq ft) apartment in about 12 minutes.",
+                        "Capacity: The untethered robot can operate for 3-4 hours per charge."
+                      ]
+                    ```
+                    
+            - **`application_space`** (The "What"):
+                - **Definition:** A list of all the specific application examples demonstrated in the paper. These examples include prototypes made by researchers or output from workshops or user studies.
+                - **Instructions:**
+                    - Search the entire paper, including all figures, to identify **ALL** distinct **application examples** from the paper. For each distinct application, create a JSON object with the fields below.
+                    - **`tag`**: describes the high-level domain of the application
+                    - **`description`**: a single sentence that starts with a noun phrase (e.g., "A device that...", "An interface for...") describing a concrete application example
+                    - **`image`**: For each application, search the entire paper to find **all figures** that illustrate it. Your goal is **completeness**. You **must** include all the specific, detailed figures associated with that application. You don’t need to include sub-labels. For example, use `"Figure 1"` instead of `"Figure 1A"` or `"Figure 1B"`. Use an empty list **`[]`** for the **`image`** field if no figure applies.
+                        - Tip: Once you locate the paragraph in the paper that describes a specific application, the reference to its detailed figure (e.g., `(Fig. 19)`, `Figure 19`) is usually in that same section of text.
+                    - The sub-fields `fabrication_method_tags`, `material_tags`, `component_tags`, `off_the_shelf_hardware`, and `off_the_shelf_software` follow the same definitions as their top-level counterparts. However, they are **only for items NOT listed in the top-level fields**. Their purpose is to capture what is **unique** to that specific application. **DO NOT repeat items** that are already in the main `Fabrication_Method_Tags`, `Material_Tags`, etc. If an application uses no unique elements, these sub-fields should be empty lists `[]`.
+                    - If no specific applications are demonstrated or suggested, provide an empty list **`[]`** for the **`application_space`**.
+                - **Example**: The following is a **partial JSON example**. It specifically demonstrates how the top-level `Fabrication_Method_Tags`, `Material_Tags`, etc., differ from the sub-fields within the `application_space`.
+                    
+                    ```json
+                    {
+                      "Fabrication_Method_Tags": [
+                        "3D Printing (FFF)"
+                      ],
+                      "Material_Tags": [
+                        "Tough Polylactic Acid (TPLA)",
+                        "Polyvinyl Alcohol (PVA)"
+                      ],
+                      "application_space": [
+                        {
+                          "tag": "Interactive Toys",
+                          "description": "A jack-in-the-box where a cat figure pops out with a turning motion, using a combination of a freeform spring and a cylindrical joint.",
+                          "image": [
+                            "Figure 17"
+                          ],
+                          "fabrication_method_tags": [
+                            "Laser Cutting"
+                          ],
+                          "material_tags": [
+                            "Wood"
+                          ],
+                          "component_tags": [],
+                          "off_the_shelf_hardware": [
+                            "Laser Cutter"
+                          ],
+                          "off_the_shelf_software": []
+                        },
+                        {
+                          "tag": "Assistive Technology",
+                          "description": "Customizable hand exercisers with springs of varying stiffness for each finger to support rehabilitation or therapy.",
+                          "image": [
+                            "Figure 19"
+                          ],
+                          "fabrication_method_tags": [],
+                          "material_tags": [],
+                          "component_tags": [],
+                          "off_the_shelf_hardware": [],
+                          "off_the_shelf_software": []
+                        },
+                        {
+                          "tag": "Tangible Interfaces",
+                          "description": "A deformable animal prop for a digital storytelling tool, where stretching or bending the spring-based body controls on-screen characters.",
+                          "image": [
+                            "Figure 1",
+                            "Figure 20"
+                          ],
+                          "fabrication_method_tags": [],
+                          "material_tags": [],
+                          "component_tags": [
+                            "Arduino",
+                            "Linear Hall Effect Sensor",
+                            "Piezo Sensor",
+                            "Magnet"
+                          ],
+                          "off_the_shelf_hardware": [],
+                          "off_the_shelf_software": [
+                            "Processing"
+                          ]
+                        }
+                      ]
+                    }
+                    ```
+                    
+11. **`Reusable_Techniques`**
+    - **Definition:** A list of specific, modular fabrication techniques from the paper, framed as solutions to common making challenges. This field acts as a "cookbook," breaking down the project into reusable recipes that can be applied to other projects.
+    - **Instructions:** Identify 3-5 core techniques. For each, create a JSON object with a **`goal`** (the challenge to be solved) and a **`technique`** (the step-by-step solution from the paper).
+    - **JSON Object Structure:**
+        
+        ```json
+        [
+          {
+            "goal": "A clear, goal-oriented statement starting with 'To...'",
+            "technique": "A concise, step-by-step description of the paper's method to achieve the goal."
+          }
+        ] 
+        ```
+        
+    - **Example:**
+        
+        ```json
+        [
+          {
+            "goal": "To make porous materials (like fabric or paper) conductive for sensing.",
+            "technique": "Coat the material with off-the-shelf carbon black pen ink and let it dry. This single step endows the material with sensing capabilities for pressure, stretch, and touch."
+          },
+          {
+            "goal": "To make DIY e-textiles washable and durable.",
+            "technique": "Apply a thin top coat of 50% polyurethane (PU) water dispersion over the conductive layer. This seals the functional particles, allowing the fabric to withstand dozens of wash cycles."
+          },
+          {
+            "goal": "To create flexible and stretchable circuit traces on fabric.",
+            "technique": "Laser cut conductive silver fabric into a serpentine (wavy) pattern and iron it onto the base garment using a mesh TPU film as a hot-melt adhesive."
+          },
+          {
+            "goal": "To create reliable connection points for electronics on fabric.",
+            "technique": "Sew standard metal buttons onto the fabric, ensuring they contact the conductive traces. These buttons then serve as robust, snap-on connectors for rigid electronic components."
+          }
+        ]
+        
+        ```
+        
+12. **`Inspirational_Takeaways`**
+    - **Definition:** A list of high-level, generalizable ideas, design principles, or future opportunities inspired by the paper. This section answers the question, "What's the big, transferable idea here that I can borrow or build upon?" They should be understandable for general makers even without reading the full paper or having research experience.
+    - **Instructions:**
+        - Extract 3-6 core concepts. Each takeaway should be a single, inspiring sentence.
+        - **Source of Inspiration:** Draw insights from the paper's core philosophy and main contributions. **In addition**, draw from the **"Future Work"** section to identify interesting future opportunities for exploration.
+    - **Structure**: A list of strings. **`["Takeaway 1", "Takeaway 2"]`**
+    - **Example:**
+        
+        ```json
+        "Inspirational_Takeaways": [
+          "Look for advanced properties in everyday materials; common items like pen ink can be cleverly repurposed to create functional sensors on any fabric.",
+          "A simple protective top-coat can transform a fragile prototype into a real-world object; sealing DIY electronics with polyurethane can make them durable enough to survive a washing machine.",
+          "The limitations of a project often point to the next creative opportunity; since the current method only produces black sensors, a future challenge is creating functional materials that are also colorful and expressive.",
+          "The ultimate goal for wearables is to get rid of rigid parts; future work should explore creating fully soft, fabric-based alternatives to traditional circuit boards and outputs."
+        ]
+        ```
+        
+13. **`Required_Skills`**
+    - **Definition:** A list of prerequisite skills needed to successfully replicate the project, along with an estimated proficiency level for each.
+    - **Instructions:** Identify the key skills from different domains (e.g., Craft, Electronics, 3D Modeling). For each skill, create a JSON object containing the **`skill`** name, a numerical **`level`**, and a **`rationale`** explaining what a maker needs to be able to do. Use the proficiency scale below. Crucially, **list only the practical, hands-on skills required to physically build the project.** Do not include skills related to research methodology (e.g., "User Study Design", "Co-Design Facilitation").
+    - **Proficiency Scale:**
+        - `1 - Familiarity`: Can follow clear, step-by-step instructions but may struggle with troubleshooting.
+        - `2 - Proficient`: Can work independently and adapt existing designs or code for their own purposes.
+        - `3 - Expert`: Requires deep, specialized knowledge in a specific domain (e.g., electronics engineering, material science, robotics). Replication involves non-standard equipment, sensitive calibrations, or troubleshooting complex, undocumented problems that go beyond the paper's explicit instructions.
+    - **JSON Object Structure:**
+        
+        ```json
+        [
+          {
+            "skill": "Name of the Skill",
+            "level": 1,
+            "rationale": "A brief, one-sentence explanation of what the maker needs to be able to do at this level."
+          }
+        ]
+        ```
+        
+    - **Example:**
+        
+        ```json
+        "Required_Skills": [
+          {
+            "skill": "Manual Crafting (Brushing, Ironing)",
+            "level": 1,
+            "rationale": "You need to be able to carefully paint on fabric with a brush and use a standard household iron."
+          },
+          {
+            "skill": "Basic Electronics",
+            "level": 1,
+            "rationale": "To use the sensors, you will need to follow a simple voltage divider circuit diagram, with examples provided by the project."
+          }
+        ]
+        ```
+        
+14. `Figure_Summaries`
+    - **Definition:** A comprehensive list of short summaries for **every numbered figure** found in the paper, presented in sequential order.
+    - **Instructions:**
+        - **Crucial Rule:** You must systematically scan the paper from the first page to the last. For **every numbered figure** (Figure 1, Figure 2, Figure 3, etc.) you encounter, you must create a JSON object with its summary. **Do not skip any figures.**
+        - Each `summary` must be **20 words or less**, synthesizing information from the figure's caption and its corresponding description in the main text.
+        - Do not include the word "Figure" in the summary itself.
+    - **Clarification:** The goal is a **complete catalog**. If a paper contains 23 figures, this list must contain 23 entries, starting with "Figure 1" and ending with "Figure 23".
+    - **JSON Object Structure:**
+        
+        ```json
+        [
+          {
+            "figure": "Figure 1",
+            "summary": "A concise, caption-based summary of the figure."
+          }
+        ]
+        ```
+        
+    - **Example:**
+        
+        ```json
+        "Figure_Summaries": [
+            {
+              "figure": "Figure 1",
+              "summary": "The p5.fab system controlling a 3D printer via programmatic toolpaths, from code to visualization to final physical print."
+            },
+            {
+              "figure": "Figure 2",
+              "summary": "Various FFF 3D prints made with p5.fab, showcasing unique structures like bridged filaments and foam-like textures."
+            },
+            ...
+          ]
+        ```
+        
+
+### Final Task
+
+Analyze the research paper provided and extract its metadata. Adhere strictly to all definitions, rules, and formats specified above. Your entire output must be a single, valid JSON object and nothing else. Stick to the following **JSON Object Structure:**
+
+```json
+{
+  "Domain_Tags": [], 
+  "Research_Type": "", 
+  "Fabrication_Method_Tags": [], 
+  "Material_Tags": [], 
+  "Component_Tags": [], 
+  "Hardware_Tags": { 
+    "off_the_shelf_hardware": [],
+    "custom_hardware_developed": false,
+    "custom_hardware_description": "N/A",
+    "custom_hardware_image": [],
+    "custom_hardware_url": "N/A"
+  },
+  "Software_Tags": { 
+    "off_the_shelf_software": [],
+    "custom_software_developed": false,
+    "custom_software_description": "N/A",
+    "custom_software_image": [],
+    "custom_software_url": "N/A"
+  },
+  "Documentation_URL": "N/A", 
+  "Overview_Figures": [], 
+  "Description": { 
+    "version1_title": "",
+    "version2_pitch": "",
+    "version3_details": {
+      "problem_opportunity": "",
+      "fab_summary": {
+        "what": "",
+        "steps": [],
+        "image": []
+      },
+      "performance_highlights": [],
+      "application_space": [
+        {
+          "tag": "",
+          "description": "",
+          "image": [],
+          "fabrication_method_tags": [],
+          "material_tags": [],
+          "component_tags": [],
+          "off_the_shelf_hardware": [],
+          "off_the_shelf_software": []
+        }
+      ]
+    }
+  },
+  "Reusable_Techniques": [ 
+    {
+      "goal": "",
+      "technique": ""
+    }
+  ],
+  "Inspirational_Takeaways": [],
+  "Required_Skills": [ 
+    {
+      "skill": "",
+      "level": 1,
+      "rationale": ""
+    }
+  ], 
+  "Figure_Summaries": [ 
+    {
+      "figure": "",
+      "summary": ""
+    }
+  ]
+}
+```

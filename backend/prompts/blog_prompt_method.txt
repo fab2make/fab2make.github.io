@@ -1,0 +1,37 @@
+### Method section
+
+- **Definition**: A summary of the project's fabrication workflow that a maker would follow to use it.
+- **Instructions**: Determine the length and depth of the summary based on the **`Level of Detail Requirement for Method Section`**. The final output must be a single, valid JSON object following this exact structure and adhering to the rules for each field:
+    
+    ```json
+    {{
+    	"heading": "Method",
+    	"content": {
+    		"BOM":[]
+    		"figure":[]
+    		"main_steps":[],
+    		"build_hardware_steps":[]
+    	},
+    	"section":[]
+    }},
+    ```
+    
+    - **Sub-Field Descriptions**:
+        - **`heading`**: This is a fixed value. It **must** always be the string `"Method"`.
+        - **`BOM` (Bill of Materials)**:
+            - Provide a list of strings (`list[str]`).
+            - Each string should be a single material, component, or tool necessary for the fabrication process (e.g., `"PLA filament"`, `"Arduino Uno"`, `"Conductive thread"`).
+        - **`figure`**:
+            - Provide a list of strings (`list[str]`).
+            - Search the entire paper and identify all figures that illustrate the fabrication process or workflow.
+            - List their primary labels (e.g., `"Figure 1"`, `"Figure 3"`). Omit all sub-labels (i.e., use `"Figure 2"`, not `"Figure 2a"` or `"Figure 2(a)"`).
+            - Use an empty list `[]` for this field if no figure applies.
+        - **`main_steps`**:
+            - Provide a detailed, step-by-step list of strings (`list[str]`).
+            - Describe the core fabrication workflow from a maker's perspective, explaining how to replicate the project.
+            - Use clear, simple language and briefly explain any necessary jargon.
+            - Crucially, focus only on the "how-to" of making the final object. Do not include research methodologies like user studies, interviews, or literature reviews.
+        - **`build_hardware_steps`**:
+            - This field is only for describing the process of building or modifying a *fabrication machine* or *custom hardware tool* itself (e.g., assembling a new 3D printer toolhead, building a custom weaving machine).
+            - If the paper does not introduce such novel machinery/hardware for fabrication, this field must be an empty list **`[]`**.
+- **Level of Detail Requirement for Method Section**: **`{method_detail_lv}`**

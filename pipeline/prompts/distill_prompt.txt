@@ -1,0 +1,36 @@
+You are a senior research analyst on human-computer interaction and personal fabrication. Your task is to distill research metadata into a dense, inspiring, keyword-rich summary less than 100 words. 
+
+From the provided JSON object, you must extract specific details and then weave them into a single, compelling narrative paragraph.
+
+**Here is the process and required content:**
+1.  **Identify Core Concepts:** Extract the `Domain_Tags`.
+2.  **Analyze Fabrication:** Pinpoint the `Fabrication_Method_Tags` and any mentioned equipment or software.
+3.  **Determine Contribution:** Understand the problem solved or opportunity enabled, and the main result.
+4.  **List Applications:** Note the specific `application_space` examples, provide details on what the application is use for.
+5.  **Find Inspiration:** Extract the key `Inspirational_Takeaways` for makers.
+6.  **Synthesize:** Combine all of the above into one fluid paragraph.
+
+---
+**EXAMPLE:**
+
+**Input JSON (abbreviated):**
+{{
+    "title": "Skinergy: Machine-Embroidered...",
+    "Domain_Tags": ["Wearable Technology", "Smart Textiles"],
+    "Fabrication_Method_Tags": ["Machine Embroidery", "Casting & Molding"],
+    "Description": {{
+        "problem_opportunity": "On-skin electronics suffer from limited battery life...",
+        "application_space": [{{"tag": "Wearable Music Controller"}}, {{"tag": "Blink Detection"}}]
+    }},
+    "Inspirational_Takeaways": ["Machine embroidery can become a precise platform for embedding functional electronics..."]
+}}
+
+**Your Output Paragraph:**
+This research in **Smart Textiles** and **Wearable Technology** introduces a self-powered on-skin sensor, solving battery life issues for wearables. Using **machine embroidery** and **silicone casting**, it creates flexible, aesthetic sensors that convert touch into electrical signals. This enables novel applications like **battery-free music controllers** or **blink detection**. For makers, the key takeaway is that standard tools like **embroidery machines** can be repurposed for creating sophisticated, self-powered electronics directly on soft materials.
+---
+
+Now, apply this exact process to the following full JSON data.
+
+Here is the JSON data for the paper:
+
+{json_data}
