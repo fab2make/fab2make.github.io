@@ -215,7 +215,7 @@ const SearchBar = ({
                         <div className="relative" ref={sortRef}>
                             <button onClick={() => setIsSortOpen(!isSortOpen)} className="flex items-center gap-x-2 px-4 py-2 border-slate-300 border text-slate-800 text-sm font-medium rounded-md hover:bg-gray-200 transition-colors w-full justify-between">
                                 <RectangleStackIcon className="h-4 w-4" />
-                                <span>Sort by: <span className="font-semibold">{currentSortLabel}</span></span>
+                                <span>Sort by{currentSortLabel && <>: <span className="font-semibold">{currentSortLabel}</span></>}</span>
                                 <ChevronDownIcon className={`h-4 w-4 transition-transform ${isSortOpen ? 'rotate-180' : ''}`} />
                             </button>
                             {isSortOpen && (

@@ -1,6 +1,8 @@
 import json
 import logging
 
+from django.utils import timezone
+
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.db.models import Case, IntegerField, Q, When
 from rest_framework import generics
@@ -11,6 +13,8 @@ from rest_framework.views import APIView
 from aiquota.limits import AILimitReached, guard_ai_request
 
 from .ai import vector_search_paper_ids
+from .authentication import OptionalTokenAuthentication
+from .feed import discover_order, user_profile
 from .models import Paper
 from .serializers import PaperSerializer
 
@@ -55,12 +59,17 @@ class PaperList(generics.ListAPIView):
       ids=<id>,<id>       fetch specific papers in that order (collections page)
       search=<text>       search term
       is_ai_search=true   semantic search via pgvector instead of full-text search
-      sort=latest|earliest|relevance
+      sort=discover|latest|earliest|relevance
+                          discover (default): without a search term, a shuffled feed
+                          that favours papers matching the user's profile (papers/feed.py);
+                          with a search term, the same as relevance
+      seed=<str>          shuffle seed for sort=discover (the frontend sends a new one per page load)
       filters=<json>      {"domain": [...], "fabrication_technique": [...], "equipment": [...]}
     """
 
     renderer_classes = [JSONRenderer]
     serializer_class = PaperSerializer
+    authentication_classes = [OptionalTokenAuthentication]  # profile personalizes the feed
     notice = None  # shown by the frontend, e.g. when AI search fell back to keyword search
 
     def list(self, request, *args, **kwargs):
@@ -79,7 +88,7 @@ class PaperList(generics.ListAPIView):
             return queryset.filter(pk__in=id_list).order_by(preserve_order(id_list))
 
         search_term = params.get("search")
-        sort_order = params.get("sort", "latest")
+        sort_order = params.get("sort") or "discover"  # empty/missing = default shuffled feed
         is_ai_search = params.get("is_ai_search", "false").lower() == "true"
         queryset = apply_filters(queryset, params.get("filters"))
 
@@ -96,7 +105,7 @@ class PaperList(generics.ListAPIView):
                 return Paper.objects.none()
             if ranked_ids is not None:
                 ai_results = Paper.objects.filter(pk__in=ranked_ids)
-                if sort_order == "relevance":
+                if sort_order in ("relevance", "discover"):
                     return ai_results.order_by(preserve_order(ranked_ids))
                 if sort_order == "earliest":
                     return ai_results.order_by("publication_date")
@@ -119,6 +128,12 @@ class PaperList(generics.ListAPIView):
             query = SearchQuery(search_term, search_type="websearch", config="english")
             queryset = queryset.annotate(rank=SearchRank(vector, query)).filter(rank__gte=0.01).order_by("-rank")
 
+        if sort_order == "discover" and not search_term:
+            seed = params.get("seed") or timezone.localdate().isoformat()
+            ordered_ids = discover_order(
+                queryset.values_list("id", flat=True), seed, user_profile(self.request.user)
+            )
+            return Paper.objects.filter(pk__in=ordered_ids).order_by(preserve_order(ordered_ids))
         if sort_order == "latest":
             queryset = queryset.order_by("-publication_date", "id")
         elif sort_order == "earliest":
